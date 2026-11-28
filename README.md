@@ -33,28 +33,29 @@ The multiplayer integration test requires installed dependencies and a successfu
 The existing backend targets Cloudflare Workers and D1. A static-only host cannot run multiplayer rooms. Independent hosting requires your own Cloudflare account and D1 database; it does not require redeploying the original ChatGPT Site.
 
 1. Install dependencies and build with the commands above.
-2. Authenticate your local Wrangler CLI with `npx wrangler login`.
-3. Create your own database with `npx wrangler d1 create card-club` and retain the returned database ID.
-4. Copy the generated `dist/server/wrangler.json` to `dist/server/wrangler.independent.json`. Keep its generated entrypoint, asset settings and compatibility settings. Set a unique Worker `name` and replace the placeholder D1 entry with binding `DB`, your database name and database ID. Do not commit account-specific credentials. Recreate this independent configuration after rebuilding, or automate that step in your own deployment pipeline.
-5. Initialize your new remote database:
+2. The tracked `wrangler.json` configures Worker `card-club` and the owner's independently created D1 database, bound as `DB`. Local development uses local D1 storage. To host a fork, replace the database ID with your own.
+3. Authenticate your local Wrangler CLI with `npx wrangler login`.
+4. Initialize your remote database once, unless you already created the `rooms` table in the dashboard:
 
 ```sh
-npx wrangler d1 execute DB --remote --config dist/server/wrangler.independent.json --file drizzle/0000_tiresome_skrulls.sql
+npx wrangler d1 execute DB --remote --config wrangler.json --file drizzle/0000_tiresome_skrulls.sql
 ```
 
-6. Deploy to your own account:
+5. Deploy to your own account:
 
 ```sh
-npx wrangler deploy --config dist/server/wrangler.independent.json
+npx wrangler deploy --config dist/server/wrangler.json
 ```
 
-The `.openai/hosting.json` file is retained for provenance and the existing build integration. Its project ID identifies the original Site and is not a credential. Do not use Sites publishing commands against it when independently hosting.
+For Cloudflare Workers Builds, import `b-ward/card-club` from GitHub. Set Worker name `card-club`, production branch `main`, root directory to the repository root, build command `npm run build`, and deploy command `npx wrangler deploy --config dist/server/wrangler.json`. Leave non-production branch builds disabled until a separate staging database is configured. The `.node-version` file selects Node 22.16.0. Cloudflare installs dependencies from the npm lockfile. The database schema must be initialized before playing multiplayer; deployment does not replay the initial SQL.
+
+The `.openai/hosting.json` file is retained for provenance. Its project ID identifies the original Site and is not a credential. Independent Cloudflare configuration is now read from `wrangler.json`. Do not use Sites publishing commands against the original project ID.
 
 ChatGPT's hosted identity injection, sign-in endpoints, connector dispatch, access controls and managed infrastructure are platform services, not application source. Their generic helper code is included, but these services do not transfer to an independent Worker. Card Club room access uses its own generated seat tokens; audit and replace platform integrations if you enable features that depend on them. Never trust visitor-supplied identity headers as authenticated identity on an independent host.
 
 ## Export scope and exclusions
 
-Every tracked file at the source commit above is included. The original starter documentation is preserved as `README.sites.md`. This README and the export-directory ignore rule are the only export additions/changes.
+Every tracked file at the source commit above was exported. The original starter documentation is preserved as `README.sites.md`. Subsequent independent-hosting changes add Wrangler configuration and a Node version file, and adapt Vite to use that configuration. Game rules and application behavior remain unchanged.
 
 Included: frontend, backend Worker, game engines, local development and build helpers, database schema and SQL migration, tests, assets, dependency lockfile, and tracked configuration.
 

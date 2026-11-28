@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "card-club",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "card-club",
+      "database_id": "54d4ae64-01ff-4133-b51d-4d8956a08ba4",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}
